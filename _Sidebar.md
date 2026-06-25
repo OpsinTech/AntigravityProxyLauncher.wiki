@@ -1,0 +1,14 @@
+- [首页](Home)
+- **快速入门**
+  - [安装与首次运行](Quickstart)
+  - [修复应用](Patch-App)
+- **功能操作**
+  - [运行状态](Dashboard)
+  - [代理设置](Proxy-Settings)
+  - [模型映射](Model-Routing)
+  - [配额管理](Quota)
+  - [系统诊断](Diagnostics)
+  - [偏好设置](Settings)
+- **故障排查**
+  - [常见问题](FAQ)
+  - [日志文件位置](Log-Files)
