@@ -7,8 +7,8 @@
   - [代理设置](Proxy-Settings)
   - [模型映射](Model-Routing)
   - [配额管理](Quota)
-  - [系统诊断](Diagnostics)
   - [偏好设置](Settings)
+  - [系统诊断](Diagnostics)
 - **故障排查**
   - [常见问题](FAQ)
   - [日志文件位置](Log-Files)
