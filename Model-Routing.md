@@ -1,35 +1,56 @@
 # 模型映射
 
-将 AI 应用的 API 请求（Anthropic Claude、Google Gemini）转译到第三方模型厂商。
+把目标应用发出的 AI API 请求（Anthropic / Gemini 格式）转译到第三方厂商，例如用 DeepSeek 顶替 Claude 的调用。
 
-## 前提条件
+## 前提
 
-先在**代理设置**中开启「模型映射」开关。
+先在[代理设置](Proxy-Settings)里打开「模型映射」开关；未开启时本页只会显示「模型映射未启用」的提示。
 
-## 配置厂商
+## 内置厂家
 
-1. 进入**模型映射**标签页
-2. 勾选要启用的厂商（DeepSeek / OfoxAI / CodeBuddy）
-3. 填写 API 接入点和 API Key
-4. 点击 **测试连接** 验证连通性并拉取模型列表
-5. 点击标题旁的链接图标可快速跳转到厂商官网查看 API Key
+| 厂家 | 说明 |
+|---|---|
+| DeepSeek | 内置模型清单，支持 reasoning effort 档位 |
+| OfoxAI | 第三方聚合 |
+| CodeBuddy | 第三方聚合 |
+| TokenRouter | 路由聚合 |
+| Ollama / vLLM / LM Studio | 本地模型服务（各留一个模板，填地址即可） |
+
+厂家卡片里填 **API 接入点** 与 **API Key**，点测试连接拉取模型列表。内置清单只增不减：你改过的 endpoint 与启用状态不会被版本升级覆盖。
 
 ## 配置映射规则
 
-1. 点击 **添加规则**
-2. 选择源模型（如 Claude Sonnet 4.6）
-3. 选择目标厂商和模型（如 DeepSeek → deepseek-v4-flash）
-4. 点击 **保存并应用** 重启 MITM 代理使规则生效
+1. 进入 **模型映射**
+2. 在「模型路由映射规则」里点 **添加规则**
+3. 填 **源模型匹配名称** → 选 **目标服务商** → 选 **映射目标模型**，可另设上下文窗口与最大输出
+4. 点 **保存并应用**
 
-## 示例
+「保存并应用」通过 `SIGHUP` 让网关热重载：配置立即生效，**网关进程不重启**，正在进行的对话不会中断。只有网关没在跑时才退回重启流程。
 
-将 Anthropic Claude 请求转到 DeepSeek：
+## LLM Router（关键词路由）
 
-| 源模型 | 目标厂商 | 目标模型 |
-|--------|---------|---------|
-| Claude Sonnet 4.6 | DeepSeek | deepseek-v4-flash |
-| Claude Opus 4.6 | DeepSeek | deepseek-v4-pro |
+把规则的目标服务商选成「LLM Router」，再在本页下方的关键词路由里配置：
 
-## 工作原理
+- **关键词（逗号分隔）** + **匹配模式** → 目标厂家 / 目标模型
+- **默认模型**：关键词都没命中时用它
+- 需要单独打开这个功能开关，未开启时规则不会分流
 
-dylib 拦截目标应用的网络请求 → 识别 AI API 域名 → 转发给本地 MITM 代理 → MITM 代理根据规则转译后发给第三方厂商。
+## 工作原理（3.0.0）
+
+```
+目标应用进程
+  │  HTTPS_PROXY / http.proxy 指向 127.0.0.1:18081
+  ▼
+Go MITM 网关（goproxy，只对白名单域名解密）
+  │  识别模型 → 查规则 → 转译成目标厂商格式
+  ▼
+第三方厂商 API
+```
+
+识别到需要转译的域名才会 MITM 解密，其余流量原样隧道透传（日志里 `Tunnel passthrough` / `MITM intercept` 两种）。白名单可在 `proxy_config.json` 的 `mitm.hosts` 追加。
+
+> 2.x 里这一步之前还有一层 dylib 拦截 `connect()`，3.0.0 不需要了——代理是进程启动时就知道的。
+
+## 规则文件
+
+`~/.config/antigravity/model_routing.json`，可直接编辑后在界面点保存触发重载。
