@@ -33,7 +33,17 @@ Launcher 自己不产生网络，它把流量交给你的代理客户端（Clash
 
 进入 **代理设置** → 核对类型 / 主机 / 端口 → 点 **检测**，看到绿色「已连接」再往下走。
 
-## 6. 启动目标
+## 6. 配模型映射（本项目的重点）
+
+**代理设置**里打开「模型映射」→ 到[模型映射](Model-Routing)页：
+
+1. 填厂商 API Key（DeepSeek / OfoxAI / CodeBuddy / TokenRouter，或本地服务地址）→ 测试连接
+2. 加映射规则：源模型 → 目标厂商 + 目标模型
+3. 点 **保存并应用**（热重载，不中断对话）
+
+想要"小活用便宜模型、大活自动换强模型"，把目标服务商选成 `LLM Router`，用五档分流。
+
+## 7. 启动目标
 
 回到 **运行状态**：
 
@@ -44,7 +54,7 @@ Launcher 自己不产生网络，它把流量交给你的代理客户端（Clash
 
 > 配置文件会自动创建在 `~/.config/antigravity/`，无需手动创建。
 
-## 7. 确认真的走了代理
+## 8. 确认真的走了代理
 
 ```bash
 /Applications/AntigravityProxyLauncher.app/Contents/MacOS/AntigravityProxyLauncherCLI --verify-all

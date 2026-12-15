@@ -1,11 +1,12 @@
 - [首页](Home)
+- **核心功能**
+  - [模型映射](Model-Routing)
+  - [代理设置](Proxy-Settings)
 - **快速入门**
   - [安装与首次运行](Quickstart)
   - [生成 CLI Wrapper](CLI-Wrapper)
-- **功能操作**
+- **界面说明**
   - [运行状态](Dashboard)
-  - [代理设置](Proxy-Settings)
-  - [模型映射](Model-Routing)
   - [偏好设置](Settings)
   - [系统诊断](Diagnostics)
 - **故障排查**
